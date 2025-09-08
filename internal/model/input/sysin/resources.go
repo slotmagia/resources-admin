@@ -11,7 +11,7 @@ type ResourceListInp struct {
 	PageSize   int    `json:"page_size" dc:"每页数量"`
 	CategoryId int    `json:"category_id" dc:"分类ID"`
 	Keyword    string `json:"keyword" dc:"搜索关键词"`
-	SortBy     string `json:"sort_by" dc:"排序方式：created_at,downloads,rating"`
+	SortBy     string `json:"sort_by" dc:"排序方式：latest,popular,rating,price,created_at,downloads"`
 	SortOrder  string `json:"sort_order" dc:"排序顺序：asc,desc"`
 }
 
@@ -24,7 +24,7 @@ func (in *ResourceListInp) Filter(ctx g.Ctx) error {
 		in.PageSize = 20
 	}
 	if in.SortBy == "" {
-		in.SortBy = "created_at"
+		in.SortBy = "latest"
 	}
 	if in.SortOrder == "" {
 		in.SortOrder = "desc"
@@ -36,6 +36,24 @@ func (in *ResourceListInp) Filter(ctx g.Ctx) error {
 	}
 	if in.PageSize < 1 || in.PageSize > 100 {
 		in.PageSize = 20
+	}
+
+	// 验证排序字段
+	validSortBy := []string{"latest", "popular", "rating", "price", "created_at", "downloads"}
+	isValidSort := false
+	for _, sort := range validSortBy {
+		if in.SortBy == sort {
+			isValidSort = true
+			break
+		}
+	}
+	if !isValidSort {
+		in.SortBy = "latest"
+	}
+
+	// 验证排序顺序
+	if in.SortOrder != "asc" && in.SortOrder != "desc" {
+		in.SortOrder = "desc"
 	}
 
 	return nil

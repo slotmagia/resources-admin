@@ -150,7 +150,7 @@ func (s *sCategories) GetCategoryResources(ctx context.Context, in *sysin.Catego
 	categoryModel := sysout.ConvertToCategoryModel(category)
 
 	// 构建资源查询条件
-	resourceQuery := g.DB().Model("resources").Where("deleted_at IS NULL AND status = ?", 1)
+	resourceQuery := g.DB().Model("resources").Where("deleted_at IS NULL AND status = ?", entity.ResourceStatusPublished)
 
 	// 分类筛选
 	if in.IncludeSubcategories {
@@ -420,7 +420,7 @@ func (s *sCategories) GetRelatedCategories(ctx context.Context, in *sysin.Relate
 
 // getCategoryResourceCount 获取分类资源数量
 func (s *sCategories) getCategoryResourceCount(ctx context.Context, categoryId int64, includeSubcategories bool) (int64, error) {
-	query := g.DB().Model("resources").Where("deleted_at IS NULL AND status = ?", 1)
+	query := g.DB().Model("resources").Where("deleted_at IS NULL AND status = ?", entity.ResourceStatusPublished)
 
 	if includeSubcategories {
 		categoryIds := []int64{categoryId}
@@ -500,7 +500,7 @@ func (s *sCategories) buildResourceFilters(ctx context.Context, categoryId int64
 // getCategoriesOverview 获取分类概览
 func (s *sCategories) getCategoriesOverview(ctx context.Context) (*sysout.CategoriesOverviewModel, error) {
 	totalCategories, _ := g.DB().Model("categories").Where("deleted_at IS NULL AND status = ?", entity.CategoryStatusActive).Count()
-	totalResources, _ := g.DB().Model("resources").Where("deleted_at IS NULL AND status = ?", 1).Count()
+	totalResources, _ := g.DB().Model("resources").Where("deleted_at IS NULL AND status = ?", entity.ResourceStatusPublished).Count()
 
 	return &sysout.CategoriesOverviewModel{
 		TotalCategories:             int64(totalCategories),

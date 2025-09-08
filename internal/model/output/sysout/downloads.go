@@ -173,8 +173,8 @@ func ConvertToDownloadModel(download *entity.Download, resource *entity.Resource
 
 	if resource != nil {
 		model.ResourceTitle = resource.Title
-		model.ResourceType = resource.FileType
-		model.ResourceThumbnail = resource.Images
+		model.ResourceType = resource.Type
+		model.ResourceThumbnail = resource.Thumbnail
 	}
 
 	return model

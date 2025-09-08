@@ -97,9 +97,9 @@ func ConvertToSearchResultModel(resource *entity.Resource, user *entity.User, ke
 		Id:             int64(resource.Id),
 		Title:          resource.Title,
 		Description:    resource.Description,
-		Type:           resource.FileType,
+		Type:           resource.Type,
 		Category:       "", // 需要从分类表获取
-		Thumbnail:      resource.Images,
+		Thumbnail:      resource.Thumbnail,
 		Price:          resource.Price,
 		OriginalPrice:  resource.OriginalPrice,
 		CreatedAt:      resource.CreatedAt.Format("2006-01-02T15:04:05Z"),
@@ -120,11 +120,60 @@ func ConvertToSearchResultModel(resource *entity.Resource, user *entity.User, ke
 		}
 	}
 
+	// 处理统计信息（这些数据需要从 resource_stats 表获取）
+	model.Stats = &SearchStatsModel{
+		Downloads:   0,   // 需要从 resource_stats 表获取
+		Rating:      0.0, // 需要从 resource_stats 表获取
+		ReviewCount: 0,   // 需要从 resource_stats 表获取
+	}
+
+	// 生成高亮文本
+	if keyword != "" {
+		model.HighlightedTitle = highlightText(resource.Title, keyword)
+		model.HighlightedDescription = highlightText(resource.Description, keyword)
+	}
+
+	return model
+}
+
+// ConvertToSearchResultModelWithStats 转换为带统计数据的搜索结果模型
+func ConvertToSearchResultModelWithStats(resource *entity.Resource, user *entity.User, keyword string, downloads int, rating float64, reviewCount int) *SearchResultModel {
+	if resource == nil {
+		return nil
+	}
+
+	model := &SearchResultModel{
+		Id:             int64(resource.Id),
+		Title:          resource.Title,
+		Description:    resource.Description,
+		Type:           resource.Type,
+		Category:       "", // 需要从分类表获取
+		Thumbnail:      resource.Thumbnail,
+		Price:          resource.Price,
+		OriginalPrice:  resource.OriginalPrice,
+		CreatedAt:      resource.CreatedAt.Format("2006-01-02T15:04:05Z"),
+		RelevanceScore: 1.0, // 简化处理，实际应该计算相关性得分
+	}
+
+	// 处理标签
+	if resource.Tags != "" {
+		model.Tags = strings.Split(resource.Tags, ",")
+	}
+
+	// 处理作者信息
+	if user != nil {
+		model.Author = &SearchAuthorModel{
+			Id:       int64(user.Id),
+			Name:     user.Name,
+			Verified: user.IsEmailVerified(),
+		}
+	}
+
 	// 处理统计信息
 	model.Stats = &SearchStatsModel{
-		Downloads:   resource.Downloads,
-		Rating:      resource.Rating,
-		ReviewCount: resource.RatingCount,
+		Downloads:   downloads,
+		Rating:      rating,
+		ReviewCount: reviewCount,
 	}
 
 	// 生成高亮文本

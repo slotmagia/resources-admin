@@ -175,8 +175,8 @@ func ConvertToUserCommentModel(comment *entity.Comment, resource *entity.Resourc
 		model.Resource = &CommentResourceModel{
 			Id:        int64(resource.Id),
 			Title:     resource.Title,
-			Thumbnail: resource.Images,
-			Type:      resource.FileType,
+			Thumbnail: resource.Thumbnail,
+			Type:      resource.Type,
 		}
 	}
 

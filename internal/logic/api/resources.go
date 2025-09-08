@@ -33,31 +33,53 @@ func (s *sResources) GetResourceList(ctx context.Context, in *sysin.ResourceList
 		return nil, err
 	}
 
-	// 构建查询条件
-	db := g.DB().Model("resources").Where("deleted_at IS NULL AND status = 1")
+	// 构建基础查询条件
+	baseQuery := g.DB().Model("resources r").
+		LeftJoin("resource_stats rs", "r.id = rs.resource_id").
+		Where("r.deleted_at IS NULL AND r.status = ?", entity.ResourceStatusPublished)
 
 	// 分类筛选
 	if in.CategoryId > 0 {
-		db = db.Where("category_id = ?", in.CategoryId)
+		baseQuery = baseQuery.Where("r.category_id = ?", in.CategoryId)
 	}
 
 	// 关键词搜索
 	if in.Keyword != "" {
-		db = db.Where("title LIKE ? OR description LIKE ?", "%"+in.Keyword+"%", "%"+in.Keyword+"%")
+		baseQuery = baseQuery.Where("r.title LIKE ? OR r.description LIKE ?", "%"+in.Keyword+"%", "%"+in.Keyword+"%")
 	}
 
-	// 排序
-	orderBy := fmt.Sprintf("%s %s", in.SortBy, in.SortOrder)
-	db = db.Order(orderBy)
+	// 排序 - 将前端参数映射到数据库字段
+	var orderBy string
+	switch in.SortBy {
+	case "latest":
+		orderBy = fmt.Sprintf("r.created_at %s", in.SortOrder)
+	case "popular":
+		orderBy = fmt.Sprintf("rs.downloads %s", in.SortOrder)
+	case "rating":
+		orderBy = fmt.Sprintf("rs.rating %s", in.SortOrder)
+	case "price":
+		orderBy = fmt.Sprintf("r.price %s", in.SortOrder)
+	case "created_at":
+		orderBy = fmt.Sprintf("r.created_at %s", in.SortOrder)
+	case "downloads":
+		orderBy = fmt.Sprintf("rs.downloads %s", in.SortOrder)
+	default:
+		orderBy = fmt.Sprintf("r.created_at %s", in.SortOrder)
+	}
 
-	// 分页查询
-	total, err := db.Count()
+	// 查询总数（不需要指定字段）
+	total, err := baseQuery.Count()
 	if err != nil {
 		return nil, gerror.Newf("查询资源总数失败: %v", err)
 	}
 
+	// 查询数据（指定字段和排序）
 	var resources []*entity.Resource
-	err = db.Page(in.Page, in.PageSize).Scan(&resources)
+	err = baseQuery.
+		Fields("r.id,r.title,r.description,r.content,r.category_id,r.price,r.thumbnail,r.original_price,r.file_size,r.tags,r.status,r.created_at,r.updated_at,r.deleted_at").
+		Order(orderBy).
+		Page(in.Page, in.PageSize).
+		Scan(&resources)
 	if err != nil {
 		return nil, gerror.Newf("查询资源列表失败: %v", err)
 	}
@@ -70,8 +92,8 @@ func (s *sResources) GetResourceList(ctx context.Context, in *sysin.ResourceList
 		if resource.Tags != "" {
 			list[i].Tags = strings.Split(resource.Tags, ",")
 		}
-		if resource.Images != "" {
-			list[i].Images = strings.Split(resource.Images, ",")
+		if resource.Gallery != "" {
+			list[i].Images = strings.Split(resource.Gallery, ",")
 		}
 	}
 
@@ -111,8 +133,8 @@ func (s *sResources) GetResourceDetail(ctx context.Context, in *sysin.ResourceDe
 	if resource.Tags != "" {
 		model.Tags = strings.Split(resource.Tags, ",")
 	}
-	if resource.Images != "" {
-		model.Images = strings.Split(resource.Images, ",")
+	if resource.Gallery != "" {
+		model.Images = strings.Split(resource.Gallery, ",")
 	}
 
 	// 构建详情模型
@@ -123,7 +145,7 @@ func (s *sResources) GetResourceDetail(ctx context.Context, in *sysin.ResourceDe
 
 	// 查询作者信息
 	var user *entity.User
-	err = g.DB().Model("users").Where("id = ?", resource.UserId).Scan(&user)
+	err = g.DB().Model("users").Where("id = ?", resource.AuthorId).Scan(&user)
 	if err == nil && user != nil {
 		detail.Author = &sysout.UserModel{
 			Id:     user.Id,
@@ -134,9 +156,11 @@ func (s *sResources) GetResourceDetail(ctx context.Context, in *sysin.ResourceDe
 
 	// 查询相关资源
 	var relatedResources []*entity.Resource
-	err = g.DB().Model("resources").
-		Where("category_id = ? AND id != ? AND deleted_at IS NULL AND status = 1", resource.CategoryId, resource.Id).
-		Order("downloads DESC").
+	err = g.DB().Model("resources r").
+		LeftJoin("resource_stats rs", "r.id = rs.resource_id").
+		Fields("r.id,r.title,r.description,r.content,r.category_id,r.price,r.thumbnail,r.original_price,r.file_size,r.tags,r.status,r.created_at,r.updated_at,r.deleted_at").
+		Where("r.category_id = ? AND r.id != ? AND r.deleted_at IS NULL AND r.status = ?", resource.CategoryId, resource.Id, entity.ResourceStatusPublished).
+		Order("rs.downloads DESC").
 		Limit(5).
 		Scan(&relatedResources)
 	if err == nil {
@@ -159,64 +183,68 @@ func (s *sResources) SearchResources(ctx context.Context, in *sysin.ResourceSear
 		return nil, err
 	}
 
-	// 构建搜索条件
-	db := g.DB().Model("resources r").
-		LeftJoin("users u", "r.user_id = u.id").
+	// 构建基础搜索条件
+	baseQuery := g.DB().Model("resources r").
+		LeftJoin("users u", "r.author_id = u.id").
 		LeftJoin("categories c", "r.category_id = c.id").
-		Where("r.status = 1")
+		LeftJoin("resource_stats rs", "r.id = rs.resource_id").
+		Where("r.status = ?", entity.ResourceStatusPublished)
 
 	// 关键词搜索
 	if in.Q != "" {
-		db = db.Where("(r.title LIKE ? OR r.description LIKE ? OR r.tags LIKE ?)",
+		baseQuery = baseQuery.Where("(r.title LIKE ? OR r.description LIKE ? OR r.tags LIKE ?)",
 			"%"+in.Q+"%", "%"+in.Q+"%", "%"+in.Q+"%")
 	}
 
 	// 分类筛选
 	if in.Category != "" {
-		db = db.Where("c.slug = ? OR c.name = ?", in.Category, in.Category)
+		baseQuery = baseQuery.Where("c.slug = ? OR c.name = ?", in.Category, in.Category)
 	}
 
 	// 类型筛选
 	if in.Type != "" {
-		db = db.Where("r.file_type = ?", in.Type)
+		baseQuery = baseQuery.Where("r.file_type = ?", in.Type)
 	}
 
 	// 价格筛选
 	if in.PriceMin > 0 {
-		db = db.Where("r.price >= ?", in.PriceMin)
+		baseQuery = baseQuery.Where("r.price >= ?", in.PriceMin)
 	}
 	if in.PriceMax > 0 {
-		db = db.Where("r.price <= ?", in.PriceMax)
+		baseQuery = baseQuery.Where("r.price <= ?", in.PriceMax)
 	}
 
 	// 评分筛选
 	if in.Rating > 0 {
-		db = db.Where("r.rating >= ?", in.Rating)
+		baseQuery = baseQuery.Where("rs.rating >= ?", in.Rating)
 	}
 
-	// 排序
+	// 排序条件
+	var orderBy string
 	switch in.SortBy {
 	case "latest":
-		db = db.Order("r.created_at DESC")
+		orderBy = "r.created_at DESC"
 	case "popular":
-		db = db.Order("r.downloads DESC")
+		orderBy = "rs.downloads DESC"
 	case "price":
-		db = db.Order("r.price ASC")
+		orderBy = "r.price ASC"
 	case "rating":
-		db = db.Order("r.rating DESC")
+		orderBy = "rs.rating DESC"
 	default: // relevance
-		db = db.Order("r.downloads DESC, r.rating DESC, r.created_at DESC")
+		orderBy = "rs.downloads DESC, rs.rating DESC, r.created_at DESC"
 	}
 
-	// 分页查询
-	total, err := db.Count()
+	// 查询总数（不需要指定字段）
+	total, err := baseQuery.Count()
 	if err != nil {
 		return nil, gerror.Newf("搜索资源总数失败: %v", err)
 	}
 
-	// 查询结果
+	// 查询结果（指定字段和排序）
 	var results []map[string]interface{}
-	err = db.Fields("r.*, u.name as author_name, u.email_verified as author_verified, c.name as category_name").
+	err = baseQuery.
+		Fields("r.*, r.author_id, u.name as author_name, u.email_verified as author_verified, c.name as category_name, rs.downloads, rs.views, rs.rating, rs.review_count").
+		Order(orderBy).
 		Page(in.Page, in.Limit).
 		Scan(&results)
 	if err != nil {
@@ -288,14 +316,14 @@ func (s *sResources) convertToSearchResourceModel(result map[string]interface{},
 		Thumbnail:   thumbnail,
 		Price:       gconv.Float64(result["price"]),
 		Author: &sysout.SearchAuthorModel{
-			Id:       gconv.Int64(result["user_id"]),
+			Id:       gconv.Int64(result["author_id"]),
 			Name:     gconv.String(result["author_name"]),
 			Verified: gconv.Bool(result["author_verified"]),
 		},
 		Stats: &sysout.SearchStatsModel{
 			Downloads:   gconv.Int(result["downloads"]),
 			Rating:      gconv.Float64(result["rating"]),
-			ReviewCount: gconv.Int(result["rating_count"]),
+			ReviewCount: gconv.Int(result["review_count"]),
 		},
 		Tags:                   tags,
 		RelevanceScore:         relevanceScore,
@@ -395,7 +423,7 @@ func (s *sResources) generateSearchSuggestions(ctx context.Context, query string
 func (s *sResources) GetResourceCategories(ctx context.Context) ([]*sysout.CategoryModel, error) {
 	var categories []*entity.Category
 	err := g.DB().Model("categories").
-		Where("deleted_at IS NULL AND status = 1").
+		Where("deleted_at IS NULL AND status = ?", entity.ResourceStatusPublished).
 		Order("sort ASC, id ASC").
 		Scan(&categories)
 	if err != nil {
@@ -427,9 +455,11 @@ func (s *sResources) GetPopularResources(ctx context.Context, in *sysin.PopularR
 
 	// 查询热门资源
 	var resources []*entity.Resource
-	err := g.DB().Model("resources").
-		Where("deleted_at IS NULL AND status = 1").
-		Order("downloads DESC, rating DESC").
+	err := g.DB().Model("resources r").
+		LeftJoin("resource_stats rs", "r.id = rs.resource_id").
+		Fields("r.id,r.title,r.description,r.content,r.category_id,r.price,r.original_price,r.file_size,r.tags,r.status,r.created_at,r.updated_at,r.deleted_at").
+		Where("r.deleted_at IS NULL AND r.status = ?", entity.ResourceStatusPublished).
+		Order("rs.downloads DESC, rs.rating DESC").
 		Limit(in.Limit).
 		Scan(&resources)
 	if err != nil {
@@ -443,8 +473,8 @@ func (s *sResources) GetPopularResources(ctx context.Context, in *sysin.PopularR
 		if resource.Tags != "" {
 			list[i].Tags = strings.Split(resource.Tags, ",")
 		}
-		if resource.Images != "" {
-			list[i].Images = strings.Split(resource.Images, ",")
+		if resource.Gallery != "" {
+			list[i].Images = strings.Split(resource.Gallery, ",")
 		}
 	}
 

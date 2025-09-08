@@ -2,6 +2,7 @@ package sysout
 
 import (
 	"client-app/internal/model/entity"
+	"fmt"
 
 	"github.com/gogf/gf/v2/os/gtime"
 )
@@ -135,13 +136,77 @@ func ConvertToResourceModel(resource *entity.Resource) *ResourceModel {
 		CategoryId:    resource.CategoryId,
 		Price:         resource.Price,
 		OriginalPrice: resource.OriginalPrice,
-		Downloads:     resource.Downloads,
-		Rating:        resource.Rating,
-		RatingCount:   resource.RatingCount,
-		FileSize:      resource.FileSize,
-		FileType:      resource.FileType,
-		Status:        resource.Status,
+		Images:        []string{resource.Thumbnail},
+		Downloads:     0,   // 统计数据需要从 resource_stats 表获取
+		Rating:        0.0, // 统计数据需要从 resource_stats 表获取
+		RatingCount:   0,   // 统计数据需要从 resource_stats 表获取
+		FileSize:      formatFileSize(resource.FileSize),
+		FileType:      resource.Type,
+		Status:        getStatusCode(resource.Status),
 		CreatedAt:     resource.CreatedAt,
 		UpdatedAt:     resource.UpdatedAt,
+	}
+}
+
+// ConvertToResourceModelWithStats 转换为带统计数据的资源模型
+func ConvertToResourceModelWithStats(resource *entity.Resource, downloads int, rating float64, ratingCount int) *ResourceModel {
+	if resource == nil {
+		return nil
+	}
+
+	return &ResourceModel{
+		Id:            resource.Id,
+		Title:         resource.Title,
+		Description:   resource.Description,
+		CategoryId:    resource.CategoryId,
+		Price:         resource.Price,
+		OriginalPrice: resource.OriginalPrice,
+		Downloads:     downloads,
+		Rating:        rating,
+		RatingCount:   ratingCount,
+		FileSize:      formatFileSize(resource.FileSize),
+		FileType:      resource.Type,
+		Status:        getStatusCode(resource.Status),
+		CreatedAt:     resource.CreatedAt,
+		UpdatedAt:     resource.UpdatedAt,
+	}
+}
+
+// formatFileSize 格式化文件大小
+func formatFileSize(size int64) string {
+	if size == 0 {
+		return "0 B"
+	}
+
+	const unit = 1024
+	if size < unit {
+		return fmt.Sprintf("%d B", size)
+	}
+
+	div, exp := int64(unit), 0
+	for n := size / unit; n >= unit; n /= unit {
+		div *= unit
+		exp++
+	}
+
+	units := []string{"KB", "MB", "GB", "TB"}
+	return fmt.Sprintf("%.1f %s", float64(size)/float64(div), units[exp])
+}
+
+// getStatusCode 将状态字符串转换为状态码
+func getStatusCode(status string) int {
+	switch status {
+	case entity.ResourceStatusDraft:
+		return 0
+	case entity.ResourceStatusPending:
+		return 1
+	case entity.ResourceStatusPublished:
+		return 2
+	case entity.ResourceStatusRejected:
+		return 3
+	case entity.ResourceStatusArchived:
+		return 4
+	default:
+		return 0
 	}
 }

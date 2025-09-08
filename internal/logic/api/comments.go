@@ -925,10 +925,10 @@ func (s *sComments) GetMyComments(ctx context.Context, in *sysin.MyCommentsListI
 	for _, result := range results {
 		comment := s.mapResultToComment(result)
 		resource := &entity.Resource{
-			Id:       comment.ResourceId,
-			Title:    gconv.String(result["resource_title"]),
-			Images:   gconv.String(result["resource_thumbnail"]),
-			FileType: gconv.String(result["resource_type"]),
+			Id:        comment.ResourceId,
+			Title:     gconv.String(result["resource_title"]),
+			Thumbnail: gconv.String(result["resource_thumbnail"]),
+			Type:      gconv.String(result["resource_type"]),
 		}
 		model := sysout.ConvertToUserCommentModel(comment, resource, userId)
 		comments = append(comments, model)

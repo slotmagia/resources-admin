@@ -20,7 +20,7 @@ system:
 # 数据库配置
 database:
   default:
-    link: "mysql:root:root@tcp(localhost:3306)/ziyuanba?charset=utf8mb4&parseTime=True&loc=Local"
+    link: "mysql:root:root@tcp(localhost:3306)/resources?charset=utf8mb4&parseTime=True&loc=Local"
     debug: true
     charset: "utf8mb4"
     dryRun: false

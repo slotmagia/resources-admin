@@ -111,10 +111,9 @@ func (s *sFavorites) GetFavorites(ctx context.Context, in *sysin.FavoritesListIn
 			Id:          gconv.Int64(result["resource_id"]),
 			Title:       gconv.String(result["title"]),
 			Description: gconv.String(result["description"]),
-			FileType:    gconv.String(result["type"]),
+			Type:        gconv.String(result["type"]),
 			Price:       gconv.Float64(result["price"]),
-			Images:      gconv.String(result["thumbnail"]),
-			Rating:      gconv.Float64(result["rating"]),
+			Thumbnail:   gconv.String(result["thumbnail"]),
 			CreatedAt:   gconv.GTime(result["created_at"]),
 		}
 

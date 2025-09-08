@@ -23,8 +23,8 @@ SET FOREIGN_KEY_CHECKS = 0;
 DROP TABLE IF EXISTS `analytics_ab_test_participants`;
 CREATE TABLE `analytics_ab_test_participants`  (
   `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
-  `test_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '测试ID',
-  `user_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '用户ID',
+  `test_id` bigint(20) UNSIGNED NOT NULL COMMENT '测试ID',
+  `user_id` bigint(20) UNSIGNED NULL DEFAULT NULL COMMENT '用户ID',
   `session_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '会话ID',
   `variant` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '分配的变体',
   `converted` tinyint(1) NOT NULL DEFAULT 0 COMMENT '是否转化',
@@ -43,7 +43,7 @@ CREATE TABLE `analytics_ab_test_participants`  (
 -- ----------------------------
 DROP TABLE IF EXISTS `analytics_ab_tests`;
 CREATE TABLE `analytics_ab_tests`  (
-  `id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '测试ID',
+  `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '测试ID',
   `name` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '测试名称',
   `description` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL COMMENT '测试描述',
   `hypothesis` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL COMMENT '测试假设',
@@ -55,7 +55,7 @@ CREATE TABLE `analytics_ab_tests`  (
   `min_sample_size` int(10) UNSIGNED NULL DEFAULT NULL COMMENT '最小样本量',
   `start_date` date NULL DEFAULT NULL COMMENT '开始日期',
   `end_date` date NULL DEFAULT NULL COMMENT '结束日期',
-  `created_by` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '创建人ID',
+  `created_by` bigint(20) UNSIGNED NOT NULL COMMENT '创建人ID',
   `created_at` timestamp(0) NOT NULL DEFAULT CURRENT_TIMESTAMP(0) COMMENT '创建时间',
   `updated_at` timestamp(0) NOT NULL DEFAULT CURRENT_TIMESTAMP(0) ON UPDATE CURRENT_TIMESTAMP(0) COMMENT '更新时间',
   PRIMARY KEY (`id`) USING BTREE,
@@ -88,8 +88,8 @@ CREATE TABLE `analytics_daily_stats`  (
 DROP TABLE IF EXISTS `analytics_events`;
 CREATE TABLE `analytics_events`  (
   `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
-  `event_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '事件ID',
-  `user_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '用户ID',
+  `event_id` bigint(20) UNSIGNED NOT NULL COMMENT '事件ID',
+  `user_id` bigint(20) UNSIGNED NULL DEFAULT NULL COMMENT '用户ID',
   `session_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '会话ID',
   `event_type` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '事件类型',
   `event_name` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '事件名称',
@@ -143,7 +143,7 @@ DROP TABLE IF EXISTS `analytics_funnels`;
 CREATE TABLE `analytics_funnels`  (
   `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
   `funnel_name` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '漏斗名称',
-  `user_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '用户ID',
+  `user_id` bigint(20) UNSIGNED NULL DEFAULT NULL COMMENT '用户ID',
   `session_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '会话ID',
   `step_name` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '步骤名称',
   `step_order` tinyint(3) UNSIGNED NOT NULL COMMENT '步骤顺序',
@@ -168,7 +168,7 @@ CREATE TABLE `analytics_page_views`  (
   `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
   `page_url` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '页面URL',
   `page_title` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '页面标题',
-  `user_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '用户ID',
+  `user_id` bigint(20) UNSIGNED NULL DEFAULT NULL COMMENT '用户ID',
   `session_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '会话ID',
   `referrer` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '来源页面',
   `view_duration` int(10) UNSIGNED NULL DEFAULT NULL COMMENT '浏览时长（秒）',
@@ -202,10 +202,10 @@ CREATE TABLE `analytics_realtime`  (
 -- ----------------------------
 DROP TABLE IF EXISTS `analytics_reports`;
 CREATE TABLE `analytics_reports`  (
-  `id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '报表ID',
+  `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '报表ID',
   `name` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '报表名称',
   `description` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL COMMENT '报表描述',
-  `created_by` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '创建人ID',
+  `created_by` bigint(20) UNSIGNED NOT NULL COMMENT '创建人ID',
   `report_type` enum('standard','custom','scheduled') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'custom' COMMENT '报表类型',
   `metrics` json NOT NULL COMMENT '指标配置',
   `dimensions` json NULL COMMENT '维度配置',
@@ -232,14 +232,14 @@ CREATE TABLE `analytics_reports`  (
 DROP TABLE IF EXISTS `analytics_searches`;
 CREATE TABLE `analytics_searches`  (
   `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
-  `user_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '用户ID',
+  `user_id` bigint(20) UNSIGNED NULL DEFAULT NULL COMMENT '用户ID',
   `session_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '会话ID',
   `query` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '搜索查询',
   `normalized_query` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '标准化查询',
   `result_count` int(10) UNSIGNED NOT NULL DEFAULT 0 COMMENT '结果数量',
   `clicked_result` tinyint(1) NOT NULL DEFAULT 0 COMMENT '是否点击结果',
   `clicked_position` tinyint(3) UNSIGNED NULL DEFAULT NULL COMMENT '点击位置',
-  `clicked_resource_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '点击的资源ID',
+  `clicked_resource_id` bigint(20) UNSIGNED NULL DEFAULT NULL COMMENT '点击的资源ID',
   `filters_used` json NULL COMMENT '使用的筛选器',
   `sort_order` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '排序方式',
   `search_time` decimal(6, 3) NULL DEFAULT NULL COMMENT '搜索耗时（秒）',
@@ -259,7 +259,7 @@ CREATE TABLE `analytics_searches`  (
 DROP TABLE IF EXISTS `analytics_sessions`;
 CREATE TABLE `analytics_sessions`  (
   `id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '会话ID',
-  `user_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '用户ID',
+  `user_id` bigint(20) UNSIGNED NULL DEFAULT NULL COMMENT '用户ID',
   `ip_address` varchar(45) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'IP地址',
   `user_agent` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL COMMENT '用户代理',
   `device_type` enum('desktop','mobile','tablet','other') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '设备类型',
@@ -319,9 +319,9 @@ CREATE TABLE `api_rate_limits`  (
 DROP TABLE IF EXISTS `batch_download_items`;
 CREATE TABLE `batch_download_items`  (
   `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
-  `batch_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '批量下载ID',
-  `resource_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '资源ID',
-  `download_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '下载任务ID',
+  `batch_id` bigint(20) UNSIGNED NOT NULL COMMENT '批量下载ID',
+  `resource_id` bigint(20) UNSIGNED NOT NULL COMMENT '资源ID',
+  `download_id` bigint(20) UNSIGNED NULL DEFAULT NULL COMMENT '下载任务ID',
   `status` enum('pending','downloading','completed','failed','skipped') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'pending' COMMENT '状态',
   `error_message` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL COMMENT '错误信息',
   `created_at` timestamp(0) NOT NULL DEFAULT CURRENT_TIMESTAMP(0) COMMENT '创建时间',
@@ -338,8 +338,8 @@ CREATE TABLE `batch_download_items`  (
 -- ----------------------------
 DROP TABLE IF EXISTS `batch_downloads`;
 CREATE TABLE `batch_downloads`  (
-  `id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '批量下载ID',
-  `user_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '用户ID',
+  `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '批量下载ID',
+  `user_id` bigint(20) UNSIGNED NOT NULL COMMENT '用户ID',
   `name` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '批量下载名称',
   `total_files` int(10) UNSIGNED NOT NULL DEFAULT 0 COMMENT '总文件数',
   `completed_files` int(10) UNSIGNED NOT NULL DEFAULT 0 COMMENT '完成文件数',
@@ -367,7 +367,7 @@ CREATE TABLE `batch_downloads`  (
 DROP TABLE IF EXISTS `cart_abandonment_analysis`;
 CREATE TABLE `cart_abandonment_analysis`  (
   `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
-  `user_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '用户ID',
+  `user_id` bigint(20) UNSIGNED NULL DEFAULT NULL COMMENT '用户ID',
   `session_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '会话ID',
   `items_count` int(10) UNSIGNED NOT NULL COMMENT '商品数量',
   `total_value` decimal(10, 2) NOT NULL COMMENT '总价值',
@@ -395,17 +395,19 @@ CREATE TABLE `cart_abandonment_analysis`  (
 DROP TABLE IF EXISTS `cart_items`;
 CREATE TABLE `cart_items`  (
   `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
-  `user_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '用户ID',
-  `resource_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '资源ID',
+  `user_id` bigint(20) UNSIGNED NOT NULL COMMENT '用户ID',
+  `resource_id` bigint(20) UNSIGNED NOT NULL COMMENT '资源ID',
   `quantity` int(10) UNSIGNED NOT NULL DEFAULT 1 COMMENT '数量',
   `unit_price` decimal(8, 2) NOT NULL COMMENT '单价',
   `total_price` decimal(10, 2) NOT NULL COMMENT '总价',
   `added_at` timestamp(0) NOT NULL DEFAULT CURRENT_TIMESTAMP(0) COMMENT '添加时间',
   `updated_at` timestamp(0) NOT NULL DEFAULT CURRENT_TIMESTAMP(0) ON UPDATE CURRENT_TIMESTAMP(0) COMMENT '更新时间',
+  `deleted_at` timestamp(0) NULL DEFAULT NULL COMMENT '删除时间',
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE INDEX `uk_cart_items`(`user_id`, `resource_id`) USING BTREE,
   INDEX `fk_cart_items_resource_id`(`resource_id`) USING BTREE,
-  INDEX `idx_cart_items_added_at`(`added_at`) USING BTREE
+  INDEX `idx_cart_items_added_at`(`added_at`) USING BTREE,
+  INDEX `idx_cart_items_deleted_at`(`deleted_at`) USING BTREE
 ) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '购物车商品表' ROW_FORMAT = Dynamic;
 
 -- ----------------------------
@@ -414,9 +416,9 @@ CREATE TABLE `cart_items`  (
 DROP TABLE IF EXISTS `cart_operation_logs`;
 CREATE TABLE `cart_operation_logs`  (
   `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
-  `user_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '用户ID',
+  `user_id` bigint(20) UNSIGNED NULL DEFAULT NULL COMMENT '用户ID',
   `session_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '会话ID',
-  `resource_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '资源ID',
+  `resource_id` bigint(20) UNSIGNED NOT NULL COMMENT '资源ID',
   `operation` enum('add','remove','update_quantity','clear','merge') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '操作类型',
   `old_quantity` int(10) UNSIGNED NULL DEFAULT NULL COMMENT '原数量',
   `new_quantity` int(10) UNSIGNED NULL DEFAULT NULL COMMENT '新数量',
@@ -438,11 +440,11 @@ CREATE TABLE `cart_operation_logs`  (
 DROP TABLE IF EXISTS `cart_recommendations`;
 CREATE TABLE `cart_recommendations`  (
   `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
-  `user_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '用户ID',
+  `user_id` bigint(20) UNSIGNED NULL DEFAULT NULL COMMENT '用户ID',
   `session_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '会话ID',
-  `recommended_resource_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '推荐资源ID',
+  `recommended_resource_id` bigint(20) UNSIGNED NOT NULL COMMENT '推荐资源ID',
   `recommendation_type` enum('frequently_bought_together','similar_items','complementary','upsell') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '推荐类型',
-  `source_resource_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '源资源ID',
+  `source_resource_id` bigint(20) UNSIGNED NULL DEFAULT NULL COMMENT '源资源ID',
   `score` decimal(5, 4) NOT NULL COMMENT '推荐分数',
   `reason` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '推荐理由',
   `position` tinyint(3) UNSIGNED NOT NULL COMMENT '推荐位置',
@@ -468,7 +470,7 @@ DROP TABLE IF EXISTS `cart_sessions`;
 CREATE TABLE `cart_sessions`  (
   `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
   `session_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '会话ID',
-  `resource_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '资源ID',
+  `resource_id` bigint(20) UNSIGNED NOT NULL COMMENT '资源ID',
   `quantity` int(10) UNSIGNED NOT NULL DEFAULT 1 COMMENT '数量',
   `unit_price` decimal(8, 2) NOT NULL COMMENT '单价',
   `total_price` decimal(10, 2) NOT NULL COMMENT '总价',
@@ -489,7 +491,7 @@ CREATE TABLE `cart_sessions`  (
 -- ----------------------------
 DROP TABLE IF EXISTS `cart_stats`;
 CREATE TABLE `cart_stats`  (
-  `user_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '用户ID',
+  `user_id` bigint(20) UNSIGNED NOT NULL COMMENT '用户ID',
   `item_count` int(10) UNSIGNED NOT NULL DEFAULT 0 COMMENT '商品数量',
   `total_value` decimal(10, 2) NOT NULL COMMENT '总价值',
   `last_updated_at` timestamp(0) NOT NULL DEFAULT CURRENT_TIMESTAMP(0) COMMENT '最后更新时间',
@@ -507,7 +509,7 @@ CREATE TABLE `cart_stats`  (
 -- ----------------------------
 DROP TABLE IF EXISTS `categories`;
 CREATE TABLE `categories`  (
-  `id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '分类ID',
+  `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '分类ID',
   `name` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '分类名称',
   `slug` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '分类标识符',
   `description` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL COMMENT '分类描述',
@@ -515,7 +517,7 @@ CREATE TABLE `categories`  (
   `banner` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '分类横幅URL',
   `color` varchar(7) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '分类颜色（十六进制）',
   `level` tinyint(3) UNSIGNED NOT NULL DEFAULT 1 COMMENT '分类层级',
-  `parent_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '父分类ID',
+  `parent_id` bigint(20) UNSIGNED NULL DEFAULT NULL COMMENT '父分类ID',
   `path` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '分类路径（用/分隔）',
   `sort_order` int(10) UNSIGNED NOT NULL DEFAULT 0 COMMENT '排序顺序',
   `resource_count` int(10) UNSIGNED NOT NULL DEFAULT 0 COMMENT '资源数量',
@@ -527,6 +529,7 @@ CREATE TABLE `categories`  (
   `metadata` json NULL COMMENT '扩展元数据',
   `created_at` timestamp(0) NOT NULL DEFAULT CURRENT_TIMESTAMP(0) COMMENT '创建时间',
   `updated_at` timestamp(0) NOT NULL DEFAULT CURRENT_TIMESTAMP(0) ON UPDATE CURRENT_TIMESTAMP(0) COMMENT '更新时间',
+  `deleted_at` timestamp(0) NULL DEFAULT NULL COMMENT '删除时间',
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE INDEX `uk_categories_slug`(`slug`) USING BTREE,
   INDEX `fk_categories_parent_id`(`parent_id`) USING BTREE,
@@ -534,7 +537,8 @@ CREATE TABLE `categories`  (
   INDEX `idx_categories_status`(`status`) USING BTREE,
   INDEX `idx_categories_featured`(`is_featured`) USING BTREE,
   INDEX `idx_categories_sort_order`(`sort_order`) USING BTREE,
-  INDEX `idx_categories_resource_count`(`resource_count`) USING BTREE
+  INDEX `idx_categories_resource_count`(`resource_count`) USING BTREE,
+  INDEX `idx_categories_deleted_at`(`deleted_at`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '分类表' ROW_FORMAT = Dynamic;
 
 -- ----------------------------
@@ -543,8 +547,8 @@ CREATE TABLE `categories`  (
 DROP TABLE IF EXISTS `category_follows`;
 CREATE TABLE `category_follows`  (
   `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
-  `user_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '用户ID',
-  `category_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '分类ID',
+  `user_id` bigint(20) UNSIGNED NOT NULL COMMENT '用户ID',
+  `category_id` bigint(20) UNSIGNED NOT NULL COMMENT '分类ID',
   `notification_enabled` tinyint(1) NOT NULL DEFAULT 1 COMMENT '是否启用通知',
   `created_at` timestamp(0) NOT NULL DEFAULT CURRENT_TIMESTAMP(0) COMMENT '关注时间',
   PRIMARY KEY (`id`) USING BTREE,
@@ -559,8 +563,8 @@ CREATE TABLE `category_follows`  (
 DROP TABLE IF EXISTS `category_relationships`;
 CREATE TABLE `category_relationships`  (
   `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
-  `category_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '分类ID',
-  `related_category_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '相关分类ID',
+  `category_id` bigint(20) UNSIGNED NOT NULL COMMENT '分类ID',
+  `related_category_id` bigint(20) UNSIGNED NOT NULL COMMENT '相关分类ID',
   `relationship_type` enum('similar','complementary','alternative','parent_child') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '关系类型',
   `similarity_score` decimal(5, 4) NOT NULL COMMENT '相似度分数',
   `weight` tinyint(3) UNSIGNED NOT NULL DEFAULT 1 COMMENT '权重',
@@ -579,7 +583,7 @@ CREATE TABLE `category_relationships`  (
 -- ----------------------------
 DROP TABLE IF EXISTS `category_stats`;
 CREATE TABLE `category_stats`  (
-  `category_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '分类ID',
+  `category_id` bigint(20) UNSIGNED NOT NULL COMMENT '分类ID',
   `total_resources` int(10) UNSIGNED NOT NULL DEFAULT 0 COMMENT '总资源数',
   `free_resources` int(10) UNSIGNED NOT NULL DEFAULT 0 COMMENT '免费资源数',
   `paid_resources` int(10) UNSIGNED NOT NULL DEFAULT 0 COMMENT '付费资源数',
@@ -605,7 +609,7 @@ CREATE TABLE `category_stats`  (
 DROP TABLE IF EXISTS `category_trends`;
 CREATE TABLE `category_trends`  (
   `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
-  `category_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '分类ID',
+  `category_id` bigint(20) UNSIGNED NOT NULL COMMENT '分类ID',
   `date` date NOT NULL COMMENT '统计日期',
   `views` int(10) UNSIGNED NOT NULL DEFAULT 0 COMMENT '浏览次数',
   `unique_views` int(10) UNSIGNED NOT NULL DEFAULT 0 COMMENT '独立浏览次数',
@@ -631,7 +635,7 @@ CREATE TABLE `category_trends`  (
 DROP TABLE IF EXISTS `category_views`;
 CREATE TABLE `category_views`  (
   `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
-  `category_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '分类ID',
+  `category_id` bigint(20) UNSIGNED NOT NULL COMMENT '分类ID',
   `user_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '用户ID（游客为NULL）',
   `session_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '会话ID',
   `ip_address` varchar(45) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'IP地址',
@@ -654,8 +658,8 @@ CREATE TABLE `category_views`  (
 DROP TABLE IF EXISTS `comment_helpful`;
 CREATE TABLE `comment_helpful`  (
   `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
-  `comment_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '评论ID',
-  `user_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '用户ID',
+  `comment_id` bigint(20) UNSIGNED NOT NULL COMMENT '评论ID',
+  `user_id` bigint(20) UNSIGNED NOT NULL COMMENT '用户ID',
   `helpful` tinyint(1) NOT NULL DEFAULT 1 COMMENT '是否有用',
   `created_at` timestamp(0) NOT NULL DEFAULT CURRENT_TIMESTAMP(0) COMMENT '标记时间',
   PRIMARY KEY (`id`) USING BTREE,
@@ -670,8 +674,8 @@ CREATE TABLE `comment_helpful`  (
 DROP TABLE IF EXISTS `comment_likes`;
 CREATE TABLE `comment_likes`  (
   `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
-  `comment_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '评论ID',
-  `user_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '用户ID',
+  `comment_id` bigint(20) UNSIGNED NOT NULL COMMENT '评论ID',
+  `user_id` bigint(20) UNSIGNED NOT NULL COMMENT '用户ID',
   `type` enum('like','dislike') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '类型：点赞/踩',
   `created_at` timestamp(0) NOT NULL DEFAULT CURRENT_TIMESTAMP(0) COMMENT '创建时间',
   PRIMARY KEY (`id`) USING BTREE,
@@ -686,8 +690,8 @@ CREATE TABLE `comment_likes`  (
 DROP TABLE IF EXISTS `comment_moderation_logs`;
 CREATE TABLE `comment_moderation_logs`  (
   `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
-  `comment_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '评论ID',
-  `moderator_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '审核员ID',
+  `comment_id` bigint(20) UNSIGNED NOT NULL COMMENT '评论ID',
+  `moderator_id` bigint(20) UNSIGNED NOT NULL COMMENT '审核员ID',
   `action` enum('approve','hide','delete','feature','unfeature','edit') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '审核动作',
   `reason` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '审核原因',
   `old_status` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '原状态',
@@ -706,7 +710,7 @@ CREATE TABLE `comment_moderation_logs`  (
 -- ----------------------------
 DROP TABLE IF EXISTS `comment_quality_scores`;
 CREATE TABLE `comment_quality_scores`  (
-  `comment_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '评论ID',
+  `comment_id` bigint(20) UNSIGNED NOT NULL COMMENT '评论ID',
   `length_score` decimal(3, 2) NOT NULL COMMENT '长度分数',
   `sentiment_score` decimal(3, 2) NOT NULL COMMENT '情感分数',
   `relevance_score` decimal(3, 2) NOT NULL COMMENT '相关性分数',
@@ -728,8 +732,8 @@ CREATE TABLE `comment_quality_scores`  (
 DROP TABLE IF EXISTS `comment_reports`;
 CREATE TABLE `comment_reports`  (
   `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
-  `comment_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '评论ID',
-  `reporter_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '举报人ID',
+  `comment_id` bigint(20) UNSIGNED NOT NULL COMMENT '评论ID',
+  `reporter_id` bigint(20) UNSIGNED NOT NULL COMMENT '举报人ID',
   `reason` enum('spam','inappropriate','harassment','copyright','fake','other') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '举报原因',
   `description` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL COMMENT '详细描述',
   `status` enum('pending','investigating','resolved','rejected') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'pending' COMMENT '处理状态',
@@ -752,7 +756,7 @@ CREATE TABLE `comment_reports`  (
 -- ----------------------------
 DROP TABLE IF EXISTS `comment_stats`;
 CREATE TABLE `comment_stats`  (
-  `resource_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '资源ID',
+  `resource_id` bigint(20) UNSIGNED NOT NULL COMMENT '资源ID',
   `total_comments` int(10) UNSIGNED NOT NULL DEFAULT 0 COMMENT '总评论数',
   `total_replies` int(10) UNSIGNED NOT NULL DEFAULT 0 COMMENT '总回复数',
   `average_rating` decimal(3, 2) NOT NULL COMMENT '平均评分',
@@ -774,10 +778,10 @@ CREATE TABLE `comment_stats`  (
 -- ----------------------------
 DROP TABLE IF EXISTS `comments`;
 CREATE TABLE `comments`  (
-  `id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '评论ID',
-  `resource_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '资源ID',
-  `user_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '用户ID',
-  `parent_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '父评论ID',
+  `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '评论ID',
+  `resource_id` bigint(20) UNSIGNED NOT NULL COMMENT '资源ID',
+  `user_id` bigint(20) UNSIGNED NOT NULL COMMENT '用户ID',
+  `parent_id` bigint(20) UNSIGNED NULL DEFAULT NULL COMMENT '父评论ID',
   `content` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '评论内容',
   `rating` tinyint(3) UNSIGNED NULL DEFAULT NULL COMMENT '评分（1-5星）',
   `likes` int(10) UNSIGNED NOT NULL DEFAULT 0 COMMENT '点赞数',
@@ -816,9 +820,9 @@ CREATE TABLE `comments`  (
 DROP TABLE IF EXISTS `coupon_usages`;
 CREATE TABLE `coupon_usages`  (
   `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
-  `coupon_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '优惠券ID',
-  `user_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '用户ID',
-  `order_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '订单ID',
+  `coupon_id` bigint(20) UNSIGNED NOT NULL COMMENT '优惠券ID',
+  `user_id` bigint(20) UNSIGNED NOT NULL COMMENT '用户ID',
+  `order_id` bigint(20) UNSIGNED NOT NULL COMMENT '订单ID',
   `discount_amount` decimal(8, 2) NOT NULL COMMENT '折扣金额',
   `used_at` timestamp(0) NOT NULL DEFAULT CURRENT_TIMESTAMP(0) COMMENT '使用时间',
   PRIMARY KEY (`id`) USING BTREE,
@@ -833,7 +837,7 @@ CREATE TABLE `coupon_usages`  (
 -- ----------------------------
 DROP TABLE IF EXISTS `coupons`;
 CREATE TABLE `coupons`  (
-  `id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '优惠券ID',
+  `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '优惠券ID',
   `code` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '优惠券代码',
   `name` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '优惠券名称',
   `description` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL COMMENT '优惠券描述',
@@ -850,7 +854,7 @@ CREATE TABLE `coupons`  (
   `status` enum('active','inactive','expired') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'active' COMMENT '优惠券状态',
   `starts_at` timestamp(0) NOT NULL DEFAULT CURRENT_TIMESTAMP(0) COMMENT '开始时间',
   `expires_at` timestamp(0) NOT NULL DEFAULT CURRENT_TIMESTAMP(0) COMMENT '过期时间',
-  `created_by` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '创建人ID',
+  `created_by` bigint(20) UNSIGNED NULL DEFAULT NULL COMMENT '创建人ID',
   `created_at` timestamp(0) NOT NULL DEFAULT CURRENT_TIMESTAMP(0) COMMENT '创建时间',
   `updated_at` timestamp(0) NOT NULL DEFAULT CURRENT_TIMESTAMP(0) ON UPDATE CURRENT_TIMESTAMP(0) COMMENT '更新时间',
   PRIMARY KEY (`id`) USING BTREE,
@@ -868,7 +872,7 @@ CREATE TABLE `coupons`  (
 DROP TABLE IF EXISTS `download_chunks`;
 CREATE TABLE `download_chunks`  (
   `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
-  `download_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '下载ID',
+  `download_id` bigint(20) UNSIGNED NOT NULL COMMENT '下载ID',
   `chunk_index` int(10) UNSIGNED NOT NULL COMMENT '分块索引',
   `start_byte` bigint(20) UNSIGNED NOT NULL COMMENT '开始字节',
   `end_byte` bigint(20) UNSIGNED NOT NULL COMMENT '结束字节',
@@ -893,9 +897,9 @@ CREATE TABLE `download_chunks`  (
 DROP TABLE IF EXISTS `download_history`;
 CREATE TABLE `download_history`  (
   `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
-  `user_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '用户ID',
-  `resource_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '资源ID',
-  `download_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '下载任务ID',
+  `user_id` bigint(20) UNSIGNED NOT NULL COMMENT '用户ID',
+  `resource_id` bigint(20) UNSIGNED NOT NULL COMMENT '资源ID',
+  `download_id` bigint(20) UNSIGNED NULL DEFAULT NULL COMMENT '下载任务ID',
   `file_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '文件名',
   `file_size` bigint(20) UNSIGNED NOT NULL COMMENT '文件大小',
   `download_method` enum('direct','torrent','cloud') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'direct' COMMENT '下载方式',
@@ -942,7 +946,7 @@ CREATE TABLE `download_limits`  (
 -- ----------------------------
 DROP TABLE IF EXISTS `download_stats`;
 CREATE TABLE `download_stats`  (
-  `user_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '用户ID',
+  `user_id` bigint(20) UNSIGNED NOT NULL COMMENT '用户ID',
   `total_downloads` int(10) UNSIGNED NOT NULL DEFAULT 0 COMMENT '总下载数',
   `completed_downloads` int(10) UNSIGNED NOT NULL DEFAULT 0 COMMENT '完成下载数',
   `failed_downloads` int(10) UNSIGNED NOT NULL DEFAULT 0 COMMENT '失败下载数',
@@ -964,11 +968,11 @@ CREATE TABLE `download_stats`  (
 -- ----------------------------
 DROP TABLE IF EXISTS `downloads`;
 CREATE TABLE `downloads`  (
-  `id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '下载ID',
-  `user_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '用户ID',
-  `resource_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '资源ID',
-  `order_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '订单ID',
-  `file_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '文件ID',
+  `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '下载ID',
+  `user_id` bigint(20) UNSIGNED NOT NULL COMMENT '用户ID',
+  `resource_id` bigint(20) UNSIGNED NOT NULL COMMENT '资源ID',
+  `order_id` bigint(20) UNSIGNED NULL DEFAULT NULL COMMENT '订单ID',
+  `file_id` bigint(20) UNSIGNED NULL DEFAULT NULL COMMENT '文件ID',
   `file_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '文件名',
   `file_size` bigint(20) UNSIGNED NOT NULL COMMENT '文件大小（字节）',
   `downloaded_size` bigint(20) UNSIGNED NOT NULL DEFAULT 0 COMMENT '已下载大小（字节）',
@@ -1009,7 +1013,7 @@ CREATE TABLE `downloads`  (
 DROP TABLE IF EXISTS `email_verifications`;
 CREATE TABLE `email_verifications`  (
   `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
-  `user_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '用户ID',
+  `user_id` bigint(20) UNSIGNED NOT NULL COMMENT '用户ID',
   `email` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '邮箱地址',
   `token` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '验证令牌',
   `verified` tinyint(1) NOT NULL DEFAULT 0 COMMENT '是否已验证',
@@ -1028,9 +1032,9 @@ CREATE TABLE `email_verifications`  (
 DROP TABLE IF EXISTS `favorite_folder_access_logs`;
 CREATE TABLE `favorite_folder_access_logs`  (
   `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
-  `folder_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '收藏夹ID',
-  `share_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '分享ID',
-  `visitor_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '访问者ID',
+  `folder_id` bigint(20) UNSIGNED NOT NULL COMMENT '收藏夹ID',
+  `share_id` bigint(20) UNSIGNED NULL DEFAULT NULL COMMENT '分享ID',
+  `visitor_id` bigint(20) UNSIGNED NULL DEFAULT NULL COMMENT '访问者ID',
   `ip_address` varchar(45) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'IP地址',
   `user_agent` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL COMMENT '用户代理',
   `referrer` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '来源页面',
@@ -1051,8 +1055,8 @@ CREATE TABLE `favorite_folder_access_logs`  (
 -- ----------------------------
 DROP TABLE IF EXISTS `favorite_folder_shares`;
 CREATE TABLE `favorite_folder_shares`  (
-  `id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '分享ID',
-  `folder_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '收藏夹ID',
+  `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '分享ID',
+  `folder_id` bigint(20) UNSIGNED NOT NULL COMMENT '收藏夹ID',
   `share_token` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '分享令牌',
   `share_url` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '分享链接',
   `password` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '访问密码',
@@ -1075,8 +1079,8 @@ CREATE TABLE `favorite_folder_shares`  (
 -- ----------------------------
 DROP TABLE IF EXISTS `favorite_folders`;
 CREATE TABLE `favorite_folders`  (
-  `id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '收藏夹ID',
-  `user_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '用户ID',
+  `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '收藏夹ID',
+  `user_id` bigint(20) UNSIGNED NOT NULL COMMENT '用户ID',
   `name` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '收藏夹名称',
   `description` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL COMMENT '收藏夹描述',
   `color` varchar(7) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT '#6B7280' COMMENT '收藏夹颜色',
@@ -1086,11 +1090,13 @@ CREATE TABLE `favorite_folders`  (
   `resource_count` int(10) UNSIGNED NOT NULL DEFAULT 0 COMMENT '资源数量',
   `created_at` timestamp(0) NOT NULL DEFAULT CURRENT_TIMESTAMP(0) COMMENT '创建时间',
   `updated_at` timestamp(0) NOT NULL DEFAULT CURRENT_TIMESTAMP(0) ON UPDATE CURRENT_TIMESTAMP(0) COMMENT '更新时间',
+  `deleted_at` timestamp(0) NULL DEFAULT NULL COMMENT '删除时间',
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `fk_favorite_folders_user_id`(`user_id`) USING BTREE,
   INDEX `idx_favorite_folders_default`(`is_default`) USING BTREE,
   INDEX `idx_favorite_folders_public`(`is_public`) USING BTREE,
-  INDEX `idx_favorite_folders_sort`(`sort_order`) USING BTREE
+  INDEX `idx_favorite_folders_sort`(`sort_order`) USING BTREE,
+  INDEX `idx_favorite_folders_deleted_at`(`deleted_at`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '收藏夹分组表' ROW_FORMAT = Dynamic;
 
 -- ----------------------------
@@ -1099,7 +1105,7 @@ CREATE TABLE `favorite_folders`  (
 DROP TABLE IF EXISTS `favorite_import_export_logs`;
 CREATE TABLE `favorite_import_export_logs`  (
   `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
-  `user_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '用户ID',
+  `user_id` bigint(20) UNSIGNED NOT NULL COMMENT '用户ID',
   `operation` enum('import','export') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '操作类型',
   `format` enum('json','csv','xml') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '文件格式',
   `file_path` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '文件路径',
@@ -1125,10 +1131,10 @@ CREATE TABLE `favorite_import_export_logs`  (
 DROP TABLE IF EXISTS `favorite_recommendations`;
 CREATE TABLE `favorite_recommendations`  (
   `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
-  `user_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '用户ID',
-  `recommended_resource_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '推荐资源ID',
+  `user_id` bigint(20) UNSIGNED NOT NULL COMMENT '用户ID',
+  `recommended_resource_id` bigint(20) UNSIGNED NOT NULL COMMENT '推荐资源ID',
   `recommendation_type` enum('similar_favorites','category_trending','author_new','price_drop') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '推荐类型',
-  `source_favorite_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '源收藏ID',
+  `source_favorite_id` bigint(20) UNSIGNED NULL DEFAULT NULL COMMENT '源收藏ID',
   `score` decimal(5, 4) NOT NULL COMMENT '推荐分数',
   `reason` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '推荐理由',
   `clicked` tinyint(1) NOT NULL DEFAULT 0 COMMENT '是否被点击',
@@ -1151,7 +1157,7 @@ CREATE TABLE `favorite_recommendations`  (
 -- ----------------------------
 DROP TABLE IF EXISTS `favorite_stats`;
 CREATE TABLE `favorite_stats`  (
-  `user_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '用户ID',
+  `user_id` bigint(20) UNSIGNED NOT NULL COMMENT '用户ID',
   `total_favorites` int(10) UNSIGNED NOT NULL DEFAULT 0 COMMENT '总收藏数',
   `total_folders` int(10) UNSIGNED NOT NULL DEFAULT 0 COMMENT '收藏夹数量',
   `total_value` decimal(12, 2) NOT NULL COMMENT '收藏资源总价值',
@@ -1171,22 +1177,24 @@ CREATE TABLE `favorite_stats`  (
 -- ----------------------------
 DROP TABLE IF EXISTS `favorites`;
 CREATE TABLE `favorites`  (
-  `id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '收藏ID',
-  `user_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '用户ID',
-  `resource_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '资源ID',
-  `folder_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '收藏夹ID',
+  `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '收藏ID',
+  `user_id` bigint(20) UNSIGNED NOT NULL COMMENT '用户ID',
+  `resource_id` bigint(20) UNSIGNED NOT NULL COMMENT '资源ID',
+  `folder_id` bigint(20) UNSIGNED NOT NULL COMMENT '收藏夹ID',
   `notes` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL COMMENT '收藏备注',
   `tags` json NULL COMMENT '个人标签',
   `is_private` tinyint(1) NOT NULL DEFAULT 0 COMMENT '是否私有收藏',
   `sort_order` int(10) UNSIGNED NOT NULL DEFAULT 0 COMMENT '排序顺序',
   `favorited_at` timestamp(0) NOT NULL DEFAULT CURRENT_TIMESTAMP(0) COMMENT '收藏时间',
   `updated_at` timestamp(0) NOT NULL DEFAULT CURRENT_TIMESTAMP(0) ON UPDATE CURRENT_TIMESTAMP(0) COMMENT '更新时间',
+  `deleted_at` timestamp(0) NULL DEFAULT NULL COMMENT '删除时间',
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE INDEX `uk_favorites`(`user_id`, `resource_id`) USING BTREE,
   INDEX `fk_favorites_resource_id`(`resource_id`) USING BTREE,
   INDEX `fk_favorites_folder_id`(`folder_id`) USING BTREE,
   INDEX `idx_favorites_private`(`is_private`) USING BTREE,
-  INDEX `idx_favorites_favorited_at`(`favorited_at`) USING BTREE
+  INDEX `idx_favorites_favorited_at`(`favorited_at`) USING BTREE,
+  INDEX `idx_favorites_deleted_at`(`deleted_at`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '收藏表' ROW_FORMAT = Dynamic;
 
 -- ----------------------------
@@ -1195,8 +1203,8 @@ CREATE TABLE `favorites`  (
 DROP TABLE IF EXISTS `file_access_logs`;
 CREATE TABLE `file_access_logs`  (
   `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
-  `file_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '文件ID',
-  `user_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '访问用户ID',
+  `file_id` bigint(20) UNSIGNED NOT NULL COMMENT '文件ID',
+  `user_id` bigint(20) UNSIGNED NULL DEFAULT NULL COMMENT '访问用户ID',
   `action` enum('view','download','preview','thumbnail') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '访问动作',
   `ip_address` varchar(45) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'IP地址',
   `user_agent` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL COMMENT '用户代理',
@@ -1217,8 +1225,8 @@ CREATE TABLE `file_access_logs`  (
 -- ----------------------------
 DROP TABLE IF EXISTS `file_processing_tasks`;
 CREATE TABLE `file_processing_tasks`  (
-  `id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '任务ID',
-  `file_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '文件ID',
+  `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '任务ID',
+  `file_id` bigint(20) UNSIGNED NOT NULL COMMENT '文件ID',
   `task_type` enum('thumbnail','preview','compress','convert','scan','extract') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '任务类型',
   `status` enum('pending','processing','completed','failed','cancelled') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'pending' COMMENT '任务状态',
   `priority` tinyint(3) UNSIGNED NOT NULL DEFAULT 5 COMMENT '优先级（1-10）',
@@ -1245,7 +1253,7 @@ CREATE TABLE `file_processing_tasks`  (
 -- ----------------------------
 DROP TABLE IF EXISTS `file_stats`;
 CREATE TABLE `file_stats`  (
-  `user_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '用户ID',
+  `user_id` bigint(20) UNSIGNED NOT NULL COMMENT '用户ID',
   `total_files` int(10) UNSIGNED NOT NULL DEFAULT 0 COMMENT '总文件数',
   `total_size` bigint(20) UNSIGNED NOT NULL DEFAULT 0 COMMENT '总文件大小（字节）',
   `uploaded_today` int(10) UNSIGNED NOT NULL DEFAULT 0 COMMENT '今日上传数',
@@ -1266,7 +1274,7 @@ CREATE TABLE `file_stats`  (
 -- ----------------------------
 DROP TABLE IF EXISTS `file_storage_configs`;
 CREATE TABLE `file_storage_configs`  (
-  `id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '配置ID',
+  `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '配置ID',
   `name` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '配置名称',
   `provider` enum('local','s3','oss','cos','qiniu','upyun') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '存储提供商',
   `config` json NOT NULL COMMENT '配置参数',
@@ -1290,9 +1298,9 @@ CREATE TABLE `file_storage_configs`  (
 -- ----------------------------
 DROP TABLE IF EXISTS `files`;
 CREATE TABLE `files`  (
-  `id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '文件ID',
-  `upload_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '上传任务ID',
-  `user_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '上传用户ID',
+  `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '文件ID',
+  `upload_id` bigint(20) UNSIGNED NULL DEFAULT NULL COMMENT '上传任务ID',
+  `user_id` bigint(20) UNSIGNED NOT NULL COMMENT '上传用户ID',
   `file_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '文件名',
   `original_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '原始文件名',
   `file_path` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '文件路径',
@@ -1331,8 +1339,8 @@ CREATE TABLE `files`  (
 -- ----------------------------
 DROP TABLE IF EXISTS `invoices`;
 CREATE TABLE `invoices`  (
-  `id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '发票ID',
-  `order_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '订单ID',
+  `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '发票ID',
+  `order_id` bigint(20) UNSIGNED NOT NULL COMMENT '订单ID',
   `invoice_number` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '发票号码',
   `invoice_type` enum('receipt','vat_invoice','special_invoice') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'receipt' COMMENT '发票类型',
   `status` enum('pending','issued','sent','cancelled') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'pending' COMMENT '发票状态',
@@ -1362,7 +1370,7 @@ CREATE TABLE `invoices`  (
 DROP TABLE IF EXISTS `notification_delivery_logs`;
 CREATE TABLE `notification_delivery_logs`  (
   `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
-  `notification_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '通知ID',
+  `notification_id` bigint(20) UNSIGNED NOT NULL COMMENT '通知ID',
   `channel` enum('in_app','email','sms','push') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '发送渠道',
   `recipient` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '接收者（邮箱/手机号/推送端点等）',
   `status` enum('pending','sent','delivered','failed','bounced','rejected') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'pending' COMMENT '发送状态',
@@ -1390,7 +1398,7 @@ CREATE TABLE `notification_delivery_logs`  (
 DROP TABLE IF EXISTS `notification_queue`;
 CREATE TABLE `notification_queue`  (
   `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
-  `notification_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '通知ID',
+  `notification_id` bigint(20) UNSIGNED NOT NULL COMMENT '通知ID',
   `channel` enum('in_app','email','sms','push') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '发送渠道',
   `priority` enum('low','medium','high','urgent') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'medium' COMMENT '优先级',
   `scheduled_at` timestamp(0) NOT NULL DEFAULT CURRENT_TIMESTAMP(0) COMMENT '计划发送时间',
@@ -1414,7 +1422,7 @@ CREATE TABLE `notification_queue`  (
 -- ----------------------------
 DROP TABLE IF EXISTS `notification_settings`;
 CREATE TABLE `notification_settings`  (
-  `user_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '用户ID',
+  `user_id` bigint(20) UNSIGNED NOT NULL COMMENT '用户ID',
   `email_enabled` tinyint(1) NOT NULL DEFAULT 1 COMMENT '是否启用邮件通知',
   `email_frequency` enum('immediate','daily','weekly','never') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'immediate' COMMENT '邮件通知频率',
   `push_enabled` tinyint(1) NOT NULL DEFAULT 1 COMMENT '是否启用推送通知',
@@ -1440,7 +1448,7 @@ CREATE TABLE `notification_settings`  (
 -- ----------------------------
 DROP TABLE IF EXISTS `notification_stats`;
 CREATE TABLE `notification_stats`  (
-  `user_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '用户ID',
+  `user_id` bigint(20) UNSIGNED NOT NULL COMMENT '用户ID',
   `total_notifications` int(10) UNSIGNED NOT NULL DEFAULT 0 COMMENT '总通知数',
   `unread_notifications` int(10) UNSIGNED NOT NULL DEFAULT 0 COMMENT '未读通知数',
   `read_notifications` int(10) UNSIGNED NOT NULL DEFAULT 0 COMMENT '已读通知数',
@@ -1461,7 +1469,7 @@ CREATE TABLE `notification_stats`  (
 -- ----------------------------
 DROP TABLE IF EXISTS `notification_templates`;
 CREATE TABLE `notification_templates`  (
-  `id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '模板ID',
+  `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '模板ID',
   `type` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '通知类型',
   `name` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '模板名称',
   `description` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL COMMENT '模板描述',
@@ -1472,7 +1480,7 @@ CREATE TABLE `notification_templates`  (
   `variables` json NULL COMMENT '模板变量',
   `is_active` tinyint(1) NOT NULL DEFAULT 1 COMMENT '是否激活',
   `version` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '1.0' COMMENT '版本号',
-  `created_by` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '创建人ID',
+  `created_by` bigint(20) UNSIGNED NULL DEFAULT NULL COMMENT '创建人ID',
   `created_at` timestamp(0) NOT NULL DEFAULT CURRENT_TIMESTAMP(0) COMMENT '创建时间',
   `updated_at` timestamp(0) NOT NULL DEFAULT CURRENT_TIMESTAMP(0) ON UPDATE CURRENT_TIMESTAMP(0) COMMENT '更新时间',
   PRIMARY KEY (`id`) USING BTREE,
@@ -1488,8 +1496,8 @@ CREATE TABLE `notification_templates`  (
 -- ----------------------------
 DROP TABLE IF EXISTS `notifications`;
 CREATE TABLE `notifications`  (
-  `id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '通知ID',
-  `user_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '用户ID',
+  `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '通知ID',
+  `user_id` bigint(20) UNSIGNED NOT NULL COMMENT '用户ID',
   `type` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '通知类型',
   `title` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '通知标题',
   `message` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '通知内容',
@@ -1505,6 +1513,7 @@ CREATE TABLE `notifications`  (
   `expires_at` timestamp(0) NULL DEFAULT NULL COMMENT '过期时间',
   `created_at` timestamp(0) NOT NULL DEFAULT CURRENT_TIMESTAMP(0) COMMENT '创建时间',
   `updated_at` timestamp(0) NOT NULL DEFAULT CURRENT_TIMESTAMP(0) ON UPDATE CURRENT_TIMESTAMP(0) COMMENT '更新时间',
+  `deleted_at` timestamp(0) NULL DEFAULT NULL COMMENT '删除时间',
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `fk_notifications_user_id`(`user_id`) USING BTREE,
   INDEX `idx_notifications_type`(`type`) USING BTREE,
@@ -1512,7 +1521,8 @@ CREATE TABLE `notifications`  (
   INDEX `idx_notifications_channel`(`channel`) USING BTREE,
   INDEX `idx_notifications_read`(`read`) USING BTREE,
   INDEX `idx_notifications_created_at`(`created_at`) USING BTREE,
-  INDEX `idx_notifications_expires_at`(`expires_at`) USING BTREE
+  INDEX `idx_notifications_expires_at`(`expires_at`) USING BTREE,
+  INDEX `idx_notifications_deleted_at`(`deleted_at`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '通知表' ROW_FORMAT = Dynamic;
 
 -- ----------------------------
@@ -1521,8 +1531,8 @@ CREATE TABLE `notifications`  (
 DROP TABLE IF EXISTS `order_items`;
 CREATE TABLE `order_items`  (
   `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
-  `order_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '订单ID',
-  `resource_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '资源ID',
+  `order_id` bigint(20) UNSIGNED NOT NULL COMMENT '订单ID',
+  `resource_id` bigint(20) UNSIGNED NOT NULL COMMENT '资源ID',
   `resource_title` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '资源标题',
   `resource_thumbnail` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '资源缩略图',
   `unit_price` decimal(8, 2) NOT NULL COMMENT '单价',
@@ -1547,9 +1557,9 @@ CREATE TABLE `order_items`  (
 -- ----------------------------
 DROP TABLE IF EXISTS `orders`;
 CREATE TABLE `orders`  (
-  `id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '订单ID',
+  `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '订单ID',
   `order_number` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '订单号',
-  `user_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '用户ID',
+  `user_id` bigint(20) UNSIGNED NOT NULL COMMENT '用户ID',
   `status` enum('pending','paid','failed','cancelled','refunded','expired') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'pending' COMMENT '订单状态',
   `payment_status` enum('pending','processing','completed','failed','cancelled','refunded') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'pending' COMMENT '支付状态',
   `payment_method` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '支付方式',
@@ -1609,8 +1619,8 @@ CREATE TABLE `password_resets`  (
 -- ----------------------------
 DROP TABLE IF EXISTS `payments`;
 CREATE TABLE `payments`  (
-  `id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '支付ID',
-  `order_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '订单ID',
+  `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '支付ID',
+  `order_id` bigint(20) UNSIGNED NOT NULL COMMENT '订单ID',
   `payment_method` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '支付方式',
   `payment_provider` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '支付提供商',
   `provider_transaction_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '第三方交易ID',
@@ -1640,7 +1650,7 @@ CREATE TABLE `payments`  (
 DROP TABLE IF EXISTS `push_subscriptions`;
 CREATE TABLE `push_subscriptions`  (
   `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
-  `user_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '用户ID',
+  `user_id` bigint(20) UNSIGNED NOT NULL COMMENT '用户ID',
   `endpoint` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '推送端点',
   `p256dh_key` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'P256DH密钥',
   `auth_key` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '认证密钥',
@@ -1664,9 +1674,9 @@ CREATE TABLE `push_subscriptions`  (
 -- ----------------------------
 DROP TABLE IF EXISTS `refunds`;
 CREATE TABLE `refunds`  (
-  `id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '退款ID',
-  `order_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '订单ID',
-  `payment_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '支付ID',
+  `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '退款ID',
+  `order_id` bigint(20) UNSIGNED NOT NULL COMMENT '订单ID',
+  `payment_id` bigint(20) UNSIGNED NULL DEFAULT NULL COMMENT '支付ID',
   `refund_number` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '退款单号',
   `amount` decimal(10, 2) NOT NULL COMMENT '退款金额',
   `currency` varchar(3) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'CNY' COMMENT '货币单位',
@@ -1697,8 +1707,8 @@ CREATE TABLE `refunds`  (
 -- ----------------------------
 DROP TABLE IF EXISTS `resource_files`;
 CREATE TABLE `resource_files`  (
-  `id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '文件ID',
-  `resource_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '资源ID',
+  `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '文件ID',
+  `resource_id` bigint(20) UNSIGNED NOT NULL COMMENT '资源ID',
   `file_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '文件名',
   `original_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '原始文件名',
   `file_path` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '文件路径',
@@ -1727,8 +1737,8 @@ CREATE TABLE `resource_files`  (
 DROP TABLE IF EXISTS `resource_recommendations`;
 CREATE TABLE `resource_recommendations`  (
   `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
-  `user_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '用户ID',
-  `resource_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '推荐资源ID',
+  `user_id` bigint(20) UNSIGNED NOT NULL COMMENT '用户ID',
+  `resource_id` bigint(20) UNSIGNED NOT NULL COMMENT '推荐资源ID',
   `recommendation_type` enum('similar','collaborative','trending','personalized') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '推荐类型',
   `score` decimal(5, 4) NOT NULL COMMENT '推荐分数',
   `reason` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '推荐理由',
@@ -1753,7 +1763,7 @@ CREATE TABLE `resource_recommendations`  (
 DROP TABLE IF EXISTS `resource_reports`;
 CREATE TABLE `resource_reports`  (
   `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
-  `resource_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '资源ID',
+  `resource_id` bigint(20) UNSIGNED NOT NULL COMMENT '资源ID',
   `reporter_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '举报人ID',
   `reason` enum('copyright','inappropriate','spam','misleading','other') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '举报原因',
   `description` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL COMMENT '详细描述',
@@ -1778,7 +1788,7 @@ CREATE TABLE `resource_reports`  (
 -- ----------------------------
 DROP TABLE IF EXISTS `resource_stats`;
 CREATE TABLE `resource_stats`  (
-  `resource_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '资源ID',
+  `resource_id` bigint(20) UNSIGNED NOT NULL COMMENT '资源ID',
   `downloads` int(10) UNSIGNED NOT NULL DEFAULT 0 COMMENT '下载次数',
   `views` int(10) UNSIGNED NOT NULL DEFAULT 0 COMMENT '浏览次数',
   `unique_views` int(10) UNSIGNED NOT NULL DEFAULT 0 COMMENT '独立浏览次数',
@@ -1808,7 +1818,7 @@ CREATE TABLE `resource_stats`  (
 DROP TABLE IF EXISTS `resource_tags`;
 CREATE TABLE `resource_tags`  (
   `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
-  `resource_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '资源ID',
+  `resource_id` bigint(20) UNSIGNED NOT NULL COMMENT '资源ID',
   `tag_name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '标签名称',
   `tag_weight` tinyint(3) UNSIGNED NOT NULL DEFAULT 1 COMMENT '标签权重',
   `created_at` timestamp(0) NOT NULL DEFAULT CURRENT_TIMESTAMP(0) COMMENT '创建时间',
@@ -1824,7 +1834,7 @@ CREATE TABLE `resource_tags`  (
 DROP TABLE IF EXISTS `resource_views`;
 CREATE TABLE `resource_views`  (
   `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
-  `resource_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '资源ID',
+  `resource_id` bigint(20) UNSIGNED NOT NULL COMMENT '资源ID',
   `user_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '用户ID（游客为NULL）',
   `session_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '会话ID',
   `ip_address` varchar(45) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'IP地址',
@@ -1849,12 +1859,12 @@ CREATE TABLE `resource_views`  (
 -- ----------------------------
 DROP TABLE IF EXISTS `resources`;
 CREATE TABLE `resources`  (
-  `id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '资源ID',
+  `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '资源ID',
   `title` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '资源标题',
   `description` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '资源描述',
   `content` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL COMMENT '详细内容',
   `type` enum('video','software','document','article','file') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '资源类型',
-  `category_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '分类ID',
+  `category_id` bigint(20) UNSIGNED NOT NULL COMMENT '分类ID',
   `thumbnail` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '缩略图URL',
   `gallery` json NULL COMMENT '图片画廊',
   `price` decimal(8, 2) NOT NULL COMMENT '价格',
@@ -1863,7 +1873,7 @@ CREATE TABLE `resources`  (
   `file_size` bigint(20) UNSIGNED NULL DEFAULT NULL COMMENT '文件大小（字节）',
   `download_url` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '下载链接',
   `preview_url` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '预览链接',
-  `author_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '作者ID',
+  `author_id` bigint(20) UNSIGNED NOT NULL COMMENT '作者ID',
   `specifications` json NULL COMMENT '规格参数',
   `requirements` json NULL COMMENT '使用要求',
   `tags` json NULL COMMENT '标签列表',
@@ -1899,7 +1909,7 @@ CREATE TABLE `resources`  (
 -- ----------------------------
 DROP TABLE IF EXISTS `system_backups`;
 CREATE TABLE `system_backups`  (
-  `id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '备份ID',
+  `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '备份ID',
   `name` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '备份名称',
   `type` enum('full','incremental','differential') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '备份类型',
   `scope` enum('database','files','full_system') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '备份范围',
@@ -1915,7 +1925,7 @@ CREATE TABLE `system_backups`  (
   `expires_at` timestamp(0) NOT NULL DEFAULT CURRENT_TIMESTAMP(0) COMMENT '过期时间',
   `started_at` timestamp(0) NULL DEFAULT NULL COMMENT '开始时间',
   `completed_at` timestamp(0) NULL DEFAULT NULL COMMENT '完成时间',
-  `created_by` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '创建人ID',
+  `created_by` bigint(20) UNSIGNED NULL DEFAULT NULL COMMENT '创建人ID',
   `created_at` timestamp(0) NOT NULL DEFAULT CURRENT_TIMESTAMP(0) COMMENT '创建时间',
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `fk_backups_created_by`(`created_by`) USING BTREE,
@@ -1971,7 +1981,7 @@ CREATE TABLE `system_logs`  (
   `channel` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'application' COMMENT '日志通道',
   `message` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '日志消息',
   `context` json NULL COMMENT '上下文信息',
-  `user_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '用户ID',
+  `user_id` bigint(20) UNSIGNED NULL DEFAULT NULL COMMENT '用户ID',
   `ip_address` varchar(45) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT 'IP地址',
   `user_agent` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL COMMENT '用户代理',
   `request_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '请求ID',
@@ -2008,7 +2018,7 @@ PARTITION `p_future` VALUES LESS THAN (MAXVALUE) ENGINE = InnoDB MAX_ROWS = 0 MI
 -- ----------------------------
 DROP TABLE IF EXISTS `system_maintenances`;
 CREATE TABLE `system_maintenances`  (
-  `id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '维护ID',
+  `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '维护ID',
   `title` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '维护标题',
   `description` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL COMMENT '维护描述',
   `type` enum('scheduled','emergency','security','upgrade') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '维护类型',
@@ -2021,7 +2031,7 @@ CREATE TABLE `system_maintenances`  (
   `notification_sent` tinyint(1) NOT NULL DEFAULT 0 COMMENT '是否已发送通知',
   `rollback_plan` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL COMMENT '回滚计划',
   `completion_notes` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL COMMENT '完成备注',
-  `created_by` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '创建人ID',
+  `created_by` bigint(20) UNSIGNED NOT NULL COMMENT '创建人ID',
   `started_at` timestamp(0) NULL DEFAULT NULL COMMENT '开始时间',
   `completed_at` timestamp(0) NULL DEFAULT NULL COMMENT '完成时间',
   `created_at` timestamp(0) NOT NULL DEFAULT CURRENT_TIMESTAMP(0) COMMENT '创建时间',
@@ -2091,7 +2101,7 @@ CREATE TABLE `system_queues`  (
 -- ----------------------------
 DROP TABLE IF EXISTS `system_tasks`;
 CREATE TABLE `system_tasks`  (
-  `id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '任务ID',
+  `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '任务ID',
   `name` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '任务名称',
   `type` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '任务类型',
   `description` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL COMMENT '任务描述',
@@ -2109,7 +2119,7 @@ CREATE TABLE `system_tasks`  (
   `started_at` timestamp(0) NULL DEFAULT NULL COMMENT '开始时间',
   `completed_at` timestamp(0) NULL DEFAULT NULL COMMENT '完成时间',
   `next_run_at` timestamp(0) NULL DEFAULT NULL COMMENT '下次运行时间',
-  `created_by` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '创建人ID',
+  `created_by` bigint(20) UNSIGNED NULL DEFAULT NULL COMMENT '创建人ID',
   `created_at` timestamp(0) NOT NULL DEFAULT CURRENT_TIMESTAMP(0) COMMENT '创建时间',
   `updated_at` timestamp(0) NOT NULL DEFAULT CURRENT_TIMESTAMP(0) ON UPDATE CURRENT_TIMESTAMP(0) COMMENT '更新时间',
   PRIMARY KEY (`id`) USING BTREE,
@@ -2126,7 +2136,7 @@ CREATE TABLE `system_tasks`  (
 DROP TABLE IF EXISTS `upload_chunks`;
 CREATE TABLE `upload_chunks`  (
   `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
-  `upload_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '上传任务ID',
+  `upload_id` bigint(20) UNSIGNED NOT NULL COMMENT '上传任务ID',
   `chunk_index` int(10) UNSIGNED NOT NULL COMMENT '分块索引',
   `chunk_size` int(10) UNSIGNED NOT NULL COMMENT '分块大小',
   `chunk_hash` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '分块哈希值',
@@ -2147,8 +2157,8 @@ CREATE TABLE `upload_chunks`  (
 -- ----------------------------
 DROP TABLE IF EXISTS `uploads`;
 CREATE TABLE `uploads`  (
-  `id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '上传任务ID',
-  `user_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '用户ID',
+  `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '上传任务ID',
+  `user_id` bigint(20) UNSIGNED NOT NULL COMMENT '用户ID',
   `upload_token` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '上传令牌',
   `file_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '文件名',
   `file_size` bigint(20) UNSIGNED NOT NULL COMMENT '文件大小（字节）',
@@ -2209,7 +2219,7 @@ CREATE TABLE `user_login_logs`  (
 DROP TABLE IF EXISTS `user_oauth_providers`;
 CREATE TABLE `user_oauth_providers`  (
   `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
-  `user_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '用户ID',
+  `user_id` bigint(20) UNSIGNED NOT NULL COMMENT '用户ID',
   `provider` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '第三方平台：google,github,wechat等',
   `provider_user_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '第三方平台用户ID',
   `provider_email` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '第三方平台邮箱',
@@ -2231,7 +2241,7 @@ CREATE TABLE `user_oauth_providers`  (
 -- ----------------------------
 DROP TABLE IF EXISTS `user_security_settings`;
 CREATE TABLE `user_security_settings`  (
-  `user_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '用户ID',
+  `user_id` bigint(20) UNSIGNED NOT NULL COMMENT '用户ID',
   `two_factor_enabled` tinyint(1) NOT NULL DEFAULT 0 COMMENT '是否启用双因素认证',
   `two_factor_secret` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '双因素认证密钥',
   `backup_codes` json NULL COMMENT '备用验证码',
@@ -2251,7 +2261,7 @@ CREATE TABLE `user_security_settings`  (
 DROP TABLE IF EXISTS `user_sessions`;
 CREATE TABLE `user_sessions`  (
   `id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '会话ID',
-  `user_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '用户ID',
+  `user_id` bigint(20) UNSIGNED NOT NULL COMMENT '用户ID',
   `token_hash` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '令牌哈希',
   `refresh_token_hash` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '刷新令牌哈希',
   `device_info` json NULL COMMENT '设备信息',
@@ -2272,7 +2282,7 @@ CREATE TABLE `user_sessions`  (
 -- ----------------------------
 DROP TABLE IF EXISTS `user_stats`;
 CREATE TABLE `user_stats`  (
-  `user_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '用户ID',
+  `user_id` bigint(20) UNSIGNED NOT NULL COMMENT '用户ID',
   `purchased_resources` int(10) UNSIGNED NOT NULL DEFAULT 0 COMMENT '已购买资源数',
   `download_count` int(10) UNSIGNED NOT NULL DEFAULT 0 COMMENT '下载次数',
   `favorite_count` int(10) UNSIGNED NOT NULL DEFAULT 0 COMMENT '收藏数量',
@@ -2295,7 +2305,7 @@ CREATE TABLE `user_stats`  (
 -- ----------------------------
 DROP TABLE IF EXISTS `users`;
 CREATE TABLE `users`  (
-  `id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '用户ID',
+  `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '用户ID',
   `name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '用户名',
   `email` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '邮箱地址',
   `email_verified` tinyint(1) NOT NULL DEFAULT 0 COMMENT '邮箱是否已验证',

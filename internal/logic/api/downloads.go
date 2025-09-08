@@ -72,7 +72,7 @@ func (s *sDownloads) CreateDownload(ctx context.Context, in *sysin.CreateDownloa
 		return nil, err
 	}
 
-	fileName := s.generateFileName(resource.Title, resource.FileType, in.Quality)
+	fileName := s.generateFileName(resource.Title, resource.Type, in.Quality)
 	fileSize := s.getFileSize(resource, in.Quality)
 
 	// 创建下载记录
@@ -740,10 +740,10 @@ func (s *sDownloads) mapResultToDownload(result map[string]interface{}) *entity.
 // mapResultToResource 将查询结果映射为资源实体
 func (s *sDownloads) mapResultToResource(result map[string]interface{}) *entity.Resource {
 	return &entity.Resource{
-		Id:       gconv.Int64(result["resource_id"]),
-		Title:    gconv.String(result["resource_title"]),
-		FileType: gconv.String(result["resource_type"]),
-		Images:   gconv.String(result["resource_thumbnail"]),
+		Id:        gconv.Int64(result["resource_id"]),
+		Title:     gconv.String(result["resource_title"]),
+		Type:      gconv.String(result["resource_type"]),
+		Thumbnail: gconv.String(result["resource_thumbnail"]),
 	}
 }
 

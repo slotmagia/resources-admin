@@ -39,34 +39,36 @@ func (s *sSearch) Search(ctx context.Context, in *sysin.SearchInp) ([]*sysout.Se
 	// 获取当前用户ID（可选）
 	userId := gconv.Int64(ctx.Value("user_id"))
 
-	// 构建搜索查询
-	query := g.DB().Model("resources r").
-		LeftJoin("users u", "r.user_id = u.id").
+	// 构建基础搜索查询
+	baseQuery := g.DB().Model("resources r").
+		LeftJoin("users u", "r.author_id = u.id").
 		LeftJoin("categories c", "r.category_id = c.id").
-		Where("r.deleted_at IS NULL AND r.status = 1")
+		LeftJoin("resource_stats rs", "r.id = rs.resource_id").
+		Where("r.deleted_at IS NULL AND r.status = ?", entity.ResourceStatusPublished)
 
 	// 关键词搜索
 	searchKeyword := strings.TrimSpace(in.Q)
 	if searchKeyword != "" {
-		query = query.Where("(r.title LIKE ? OR r.description LIKE ? OR r.tags LIKE ?)",
+		baseQuery = baseQuery.Where("(r.title LIKE ? OR r.description LIKE ? OR r.tags LIKE ?)",
 			"%"+searchKeyword+"%", "%"+searchKeyword+"%", "%"+searchKeyword+"%")
 	}
 
 	// 应用筛选条件
-	query = s.applyFilters(query, in)
+	baseQuery = s.applyFilters(baseQuery, in)
 
-	// 排序
-	query = s.applySorting(query, in)
-
-	// 分页查询
-	total, err := query.Count()
+	// 查询总数（不需要指定字段）
+	total, err := baseQuery.Count()
 	if err != nil {
 		return nil, nil, nil, 0, nil, gerror.Newf("查询搜索结果总数失败: %v", err)
 	}
 
+	// 应用排序和字段选择
+	query := s.applySorting(baseQuery, in).
+		Fields("r.*, u.name as author_name, u.email_verified as author_verified, c.name as category_name, rs.downloads, rs.views, rs.rating, rs.review_count")
+
 	offset := (in.Page - 1) * in.Limit
 	var results []map[string]interface{}
-	err = query.Fields("r.*, u.username, u.email_verified_at, c.name as category_name").
+	err = query.
 		Offset(offset).
 		Limit(in.Limit).
 		Scan(&results)
@@ -339,7 +341,7 @@ func (s *sSearch) applyFilters(query *gdb.Model, in *sysin.SearchInp) *gdb.Model
 
 	// 评分筛选
 	if in.Rating > 0 {
-		query = query.Where("r.rating >= ?", in.Rating)
+		query = query.Where("rs.rating >= ?", in.Rating)
 	}
 
 	// 作者筛选
@@ -387,14 +389,14 @@ func (s *sSearch) applySorting(query *gdb.Model, in *sysin.SearchInp) *gdb.Model
 	case "latest":
 		orderBy = "r.created_at"
 	case "popular":
-		orderBy = "r.downloads"
+		orderBy = "rs.downloads"
 	case "price":
 		orderBy = "r.price"
 	case "rating":
-		orderBy = "r.rating"
+		orderBy = "rs.rating"
 	default: // relevance
 		// 相关性排序（简化实现）
-		orderBy = "r.downloads DESC, r.rating DESC, r.created_at"
+		orderBy = "rs.downloads DESC, rs.rating DESC, r.created_at"
 		return query.Order(orderBy)
 	}
 
@@ -441,7 +443,7 @@ func (s *sSearch) getCategoryFacets(ctx context.Context, in *sysin.SearchInp) ([
 	var results []map[string]interface{}
 	err := g.DB().Model("resources r").
 		LeftJoin("categories c", "r.category_id = c.id").
-		Where("r.deleted_at IS NULL AND r.status = 1").
+		Where("r.deleted_at IS NULL AND r.status = ?", entity.ResourceStatusPublished).
 		Fields("c.name, COUNT(*) as count").
 		Group("c.id, c.name").
 		Order("count DESC").
@@ -471,7 +473,7 @@ func (s *sSearch) getCategoryFacets(ctx context.Context, in *sysin.SearchInp) ([
 func (s *sSearch) getTypeFacets(ctx context.Context, in *sysin.SearchInp) ([]*sysout.SearchTypeFacetModel, error) {
 	var results []map[string]interface{}
 	err := g.DB().Model("resources").
-		Where("deleted_at IS NULL AND status = 1").
+		Where("deleted_at IS NULL AND status = ?", entity.ResourceStatusPublished).
 		Fields("file_type, COUNT(*) as count").
 		Group("file_type").
 		Order("count DESC").
@@ -494,7 +496,7 @@ func (s *sSearch) getTypeFacets(ctx context.Context, in *sysin.SearchInp) ([]*sy
 func (s *sSearch) getPriceRangeFacets(ctx context.Context, in *sysin.SearchInp) ([]*sysout.SearchPriceRangeModel, error) {
 	var results []map[string]interface{}
 	err := g.DB().Model("resources").
-		Where("deleted_at IS NULL AND status = 1").
+		Where("deleted_at IS NULL AND status = ?", entity.ResourceStatusPublished).
 		Fields("price").
 		Scan(&results)
 	if err != nil {
@@ -515,8 +517,8 @@ func (s *sSearch) getPriceRangeFacets(ctx context.Context, in *sysin.SearchInp) 
 func (s *sSearch) getAuthorFacets(ctx context.Context, in *sysin.SearchInp) ([]*sysout.SearchAuthorFacetModel, error) {
 	var results []map[string]interface{}
 	err := g.DB().Model("resources r").
-		LeftJoin("users u", "r.user_id = u.id").
-		Where("r.deleted_at IS NULL AND r.status = 1").
+		LeftJoin("users u", "r.author_id = u.id").
+		Where("r.deleted_at IS NULL AND r.status = ?", entity.ResourceStatusPublished).
 		Fields("u.id, u.username, COUNT(*) as count").
 		Group("u.id, u.username").
 		Order("count DESC").
@@ -687,16 +689,18 @@ func (s *sSearch) mapResultToResource(result map[string]interface{}) *entity.Res
 		Id:            gconv.Int64(result["id"]),
 		Title:         gconv.String(result["title"]),
 		Description:   gconv.String(result["description"]),
-		FileType:      gconv.String(result["file_type"]),
-		Images:        gconv.String(result["images"]),
+		Type:          gconv.String(result["type"]),
+		Gallery:       gconv.String(result["gallery"]),
 		Price:         gconv.Float64(result["price"]),
 		OriginalPrice: gconv.Float64(result["original_price"]),
 		Tags:          gconv.String(result["tags"]),
-		Downloads:     gconv.Int(result["downloads"]),
-		Rating:        gconv.Float64(result["rating"]),
-		RatingCount:   gconv.Int(result["rating_count"]),
 		CreatedAt:     gconv.GTime(result["created_at"]),
-		UserId:        gconv.Int64(result["user_id"]),
+		AuthorId:      gconv.Int64(result["author_id"]),
+		Status:        gconv.String(result["status"]),
+		CategoryId:    gconv.Int64(result["category_id"]),
+		FileSize:      gconv.Int64(result["file_size"]),
+		Featured:      gconv.Bool(result["featured"]),
+		Visibility:    gconv.String(result["visibility"]),
 	}
 }
 
